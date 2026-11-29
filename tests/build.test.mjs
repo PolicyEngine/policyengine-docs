@@ -54,7 +54,18 @@ cp "$FIXTURE_TOOLS/myst" "$2/node_modules/.bin/myst"
       `#!/bin/bash
 set -eu
 if [[ "$1" == "clone" ]]; then
-  mkdir -p "\${@: -1}/docs"
+  if [[ "\${@: -1}" == */policyengine-uk-data ]]; then
+    [[ "$4" == "--filter=blob:none" && "$5" == "--no-checkout" ]]
+    mkdir -p "\${@: -1}"
+  else
+    mkdir -p "\${@: -1}/docs"
+  fi
+elif [[ "$1" == "-C" && "$3" == "sparse-checkout" ]]; then
+  [[ "$2" == */policyengine-uk-data && "$4" == "set" && "$5" == "--no-cone" && "$6" == "/docs/" ]]
+  mkdir -p "$2/docs"
+elif [[ "$1" == "-C" && "$3" == "checkout" ]]; then
+  [[ "$2" == */policyengine-uk-data && "$4" == "--quiet" ]]
+  test -d "$2/docs"
 elif [[ "$1" == "-C" && "$3" == "rev-parse" ]]; then
   printf '%s\\n' "$FIXTURE_COMMIT"
 else
@@ -67,11 +78,17 @@ fi
       `#!/bin/bash
 set -eu
 if [[ "$1" == "--version" ]]; then echo v1.7.1; exit; fi
+if [[ "$1" == "templates" ]]; then
+  [[ "$2" == "download" && "$3" == "--site" ]]
+  [[ "$4" == "https://github.com/jupyter-book/myst-theme/releases/download/myst-to-react%401.4.1/book-theme.zip" ]]
+  mkdir -p "$5"
+  echo 'kind: site' > "$5/template.yml"
+  echo 'template renderer' > "$5/renderer.js"
+  exit
+fi
 if [[ "\${FAIL_SITE:-}" == "$BASE_URL" ]]; then exit 42; fi
+test -f _build/templates/site/myst/book-theme/template.yml
 mkdir -p _build/html
-mkdir -p _build/templates/site/myst/book-theme
-echo 'kind: site' > _build/templates/site/myst/book-theme/template.yml
-echo 'template renderer' > _build/templates/site/myst/book-theme/renderer.js
 printf '<html><a href="%s/">%s</a></html>' "$BASE_URL" "$FIXTURE_LABEL" > _build/html/index.html
 if [[ "\${CORRUPT_SITE:-}" == "$BASE_URL" ]]; then
   echo '<html><a href="/missing.html">broken mount</a></html>' > _build/html/index.html
@@ -130,6 +147,15 @@ fi
     }
     const fresh = run("new");
     assert.equal(fresh.status, 0, fresh.stdout + fresh.stderr);
+    const hub = readFileSync(join(fixture, "dist/index.html"), "utf8");
+    assert.match(
+      hub,
+      /<a href="https:\/\/microcosm\.institute\/">Microcosm<\/a>/,
+    );
+    assert.match(
+      hub,
+      /<a href="\/policyengine-uk-data\/">Legacy UK microdata<\/a>/,
+    );
     for (const site of ["spm-calculator", "microdf", "policyengine-uk-data"]) {
       const output = join(fixture, "dist", site);
       assert.match(readFileSync(join(output, "index.html"), "utf8"), />new</);

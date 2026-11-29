@@ -15,6 +15,11 @@ npm install --prefix "$build_dir/tools" --no-audit --no-fund mystmd@1.7.1
 myst="$build_dir/tools/node_modules/.bin/myst"
 myst_version=$("$myst" --version)
 
+# The default book-theme tracks main, which no longer supports MyST 1.7.1.
+book_theme_url=https://github.com/jupyter-book/myst-theme/releases/download/myst-to-react%401.4.1/book-theme.zip
+"$myst" templates download --site "$book_theme_url" "$build_dir/book-theme"
+test -f "$build_dir/book-theme/template.yml"
+
 # List of repos with JB2 docs (repo:docs_path:output_name)
 REPOS=(
   "PolicyEngine/spm-calculator:docs:spm-calculator"
@@ -27,15 +32,25 @@ for entry in "${REPOS[@]}"; do
   IFS=':' read -r repo docs_path output_name <<< "$entry"
   echo "Building $repo..."
 
-  # Clone repo (shallow)
   source_dir="$build_dir/sources/$output_name"
-  git clone --depth 1 "https://github.com/$repo.git" "$source_dir"
+  source_url="https://github.com/$repo.git"
+  if [[ "$output_name" == policyengine-uk-data ]]; then
+    # The legacy docs do not need any of the repository's dataset files.
+    git clone --depth 1 --filter=blob:none --no-checkout "$source_url" "$source_dir"
+    git -C "$source_dir" sparse-checkout set --no-cone "/$docs_path/"
+    git -C "$source_dir" checkout --quiet
+  else
+    git clone --depth 1 "$source_url" "$source_dir"
+  fi
   source_commit=$(git -C "$source_dir" rev-parse HEAD)
   printf '%s\t%s\t%s\t%s\n' "$repo" "$docs_path" "$output_name" "$source_commit" >> "$build_dir/sources.tsv"
 
   # Build docs
   (
     cd "$source_dir/$docs_path"
+    # Seed the cache MyST uses for the named book-theme in each source config.
+    mkdir -p _build/templates/site/myst
+    cp -r "$build_dir/book-theme" _build/templates/site/myst/
     BASE_URL="/$output_name" "$myst" build --html
   )
 
@@ -76,7 +91,7 @@ cat > "$build_dir/output/index.html" << 'EOF'
     </li>
     <li>
       <a href="/policyengine-uk-data/">Legacy UK microdata</a>
-      <div class="desc">Documentation for earlier Family Resources Survey releases</div>
+      <div class="desc">PolicyEngine UK data sources, methodology and validation</div>
     </li>
   </ul>
 </body>
