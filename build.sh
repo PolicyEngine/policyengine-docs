@@ -35,7 +35,7 @@ for entry in "${REPOS[@]}"; do
   source_dir="$build_dir/sources/$output_name"
   source_url="https://github.com/$repo.git"
   if [[ "$output_name" == policyengine-uk-data ]]; then
-    # The legacy docs do not need any of the repository's dataset files.
+    # The UK data docs do not need any of the repository's dataset files.
     git clone --depth 1 --filter=blob:none --no-checkout "$source_url" "$source_dir"
     git -C "$source_dir" sparse-checkout set --no-cone "/$docs_path/"
     git -C "$source_dir" checkout --quiet
@@ -90,8 +90,8 @@ cat > "$build_dir/output/index.html" << 'EOF'
       <div class="desc">Weighted pandas DataFrames for survey microdata analysis</div>
     </li>
     <li>
-      <a href="/policyengine-uk-data/">Legacy UK microdata</a>
-      <div class="desc">PolicyEngine UK data sources, methodology and validation</div>
+      <a href="/policyengine-uk-data/">PolicyEngine UK Data</a>
+      <div class="desc">UK microsimulation data documentation</div>
     </li>
   </ul>
 </body>

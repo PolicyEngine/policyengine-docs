@@ -62,10 +62,11 @@ if [[ "$1" == "clone" ]]; then
   fi
 elif [[ "$1" == "-C" && "$3" == "sparse-checkout" ]]; then
   [[ "$2" == */policyengine-uk-data && "$4" == "set" && "$5" == "--no-cone" && "$6" == "/docs/" ]]
-  mkdir -p "$2/docs"
+  touch "$2/.sparse-checkout-configured"
 elif [[ "$1" == "-C" && "$3" == "checkout" ]]; then
   [[ "$2" == */policyengine-uk-data && "$4" == "--quiet" ]]
-  test -d "$2/docs"
+  test -f "$2/.sparse-checkout-configured"
+  mkdir -p "$2/docs"
 elif [[ "$1" == "-C" && "$3" == "rev-parse" ]]; then
   printf '%s\\n' "$FIXTURE_COMMIT"
 else
@@ -154,7 +155,7 @@ fi
     );
     assert.match(
       hub,
-      /<a href="\/policyengine-uk-data\/">Legacy UK microdata<\/a>/,
+      /<a href="\/policyengine-uk-data\/">PolicyEngine UK Data<\/a>/,
     );
     for (const site of ["spm-calculator", "microdf", "policyengine-uk-data"]) {
       const output = join(fixture, "dist", site);
