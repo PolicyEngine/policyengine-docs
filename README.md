@@ -10,7 +10,7 @@ This repo aggregates Jupyter Book 2 (MyST) documentation from multiple PolicyEng
 
 - `/spm-calculator/` - SPM Threshold Calculator
 - `/microdf/` - Weighted DataFrames for survey microdata
-- `/policyengine-uk-data/` - UK microsimulation data documentation
+- `/policyengine-uk-data/` - UK microsimulation data
 
 ## How it works
 
@@ -24,7 +24,7 @@ Each MyST build receives its own `BASE_URL` (for example,
 The build checks local page links and assets for every mount before completing,
 and rejects a site when no local links were validated.
 The UK data mount checks out only its documentation directory.
-It installs MyST 1.7.1 and the compatible Book Theme 1.4.1 release in a
+The build installs MyST 1.7.1 and the compatible Book Theme 1.4.1 release in a
 temporary local directory, builds all sites into fresh output, and replaces
 generated site directories only after validation.
 `dist/source-manifest.json` records the actual cloned commit for each site,
