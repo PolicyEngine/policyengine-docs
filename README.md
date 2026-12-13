@@ -4,6 +4,8 @@ Central documentation hub for PolicyEngine projects, deployed to [policyengine-d
 
 ## Structure
 
+For microdata methodology and releases, see [Microcosm](https://microcosm.institute/).
+
 This repo aggregates Jupyter Book 2 (MyST) documentation from multiple PolicyEngine repositories:
 
 - `/spm-calculator/` - SPM Threshold Calculator
@@ -21,8 +23,10 @@ Each MyST build receives its own `BASE_URL` (for example,
 `/spm-calculator`) so navigation and assets resolve under that site's mount.
 The build checks local page links and assets for every mount before completing,
 and rejects a site when no local links were validated.
-It installs MyST 1.7.1 in a temporary local directory, builds all sites into
-fresh output, and replaces generated site directories only after validation.
+The UK data mount checks out only its documentation directory.
+The build installs MyST 1.7.1 and the compatible Book Theme 1.4.1 release in a
+temporary local directory, builds all sites into fresh output, and replaces
+generated site directories only after validation.
 `dist/source-manifest.json` records the actual cloned commit for each site,
 the MyST and Node versions, and hashes of the aggregator build sources.
 Each site also records the downloaded template's `template.yml` hash and a
@@ -58,8 +62,8 @@ node scripts/check-site-links.mjs dist policyengine-uk-data
 Run the isolated, network-free build lifecycle regression with
 `node --test tests/build.test.mjs`. It checks replacement of stale pages and
 assets, preservation of existing output on a build failure, source manifest
-identities, canonical configuration hashing, all three mount guards,
-and preservation of unrelated files.
+identities, canonical configuration hashing, the pinned theme, hub navigation,
+all three mount guards, and preservation of unrelated files.
 
 ## Deployment
 
